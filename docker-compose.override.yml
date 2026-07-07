@@ -1,0 +1,17 @@
+services:
+  site_workshop:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    volumes:
+      - .:/app
+      - static_volume:/static
+      - media_volume:/app/media
+    ports:
+      - "8000:8000"
+    environment:
+      - DEBUG=True
+    depends_on:
+      - db_workshop
+    working_dir: /app/workshop
+    command: python manage.py runserver 0.0.0.0:8000

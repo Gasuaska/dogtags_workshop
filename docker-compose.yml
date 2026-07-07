@@ -1,0 +1,39 @@
+volumes:
+  pg_data:
+  static_volume:
+  media_volume:
+  certs_volume:
+
+services:
+  db_workshop:
+    image: postgres:15
+    env_file: .env
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+
+  site_workshop:
+    image: gasuaska/dogtag_workshop:latest
+    env_file: .env
+    volumes:
+      - static_volume:/static
+      - media_volume:/app/media
+    command: gunicorn workshop.wsgi:application --bind 0.0.0.0:8000
+    depends_on:
+      - db_workshop
+  backup_workshop:
+    image: alpine:3.18
+    depends_on:
+      - db_workshop
+    volumes:
+      - ./backups:/backups
+      - media_volume:/app/media
+    entrypoint: >
+      sh -c "apk add --no-cache postgresql-client tar bash;
+            while true; do
+              pg_dump -h db_workshop -U django_user django > /backups/backup_$(date +%Y-%m-%d_%H-%M-%S).sql;
+              tar -czf /backups/media_$(date +%Y-%m-%d_%H-%M-%S).tar.gz -C /app/media .;
+              find /backups -type f -mtime +7 -delete;
+              sleep 86400;
+            done"
+    environment:
+      - PGPASSWORD=${POSTGRES_PASSWORD}

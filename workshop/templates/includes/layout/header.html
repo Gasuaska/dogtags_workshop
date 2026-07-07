@@ -1,0 +1,35 @@
+{% load static %}
+<nav class="navbar">
+  <div class="navbar-container site-header">
+    <a class="navbar-brand" href="/">
+      <img src="{% static 'images/logo.jpg' %}" alt="Адресники для собак" class="logo-img">    </a>
+
+    <button class="navbar-toggle" aria-label="Открыть меню">
+      &#9776;
+    </button>
+
+    <ul class="navbar-menu">
+      <li><a href="{% url 'homepage:index' %}">Главная</a></li>
+      <li><a href="{% url 'pages:gallery' %}">Галерея</a></li>
+      <li><a href="https://vk.com/dogtag_snz" target="_blank" rel="noopener">Вконтакте</a></li>
+      <li><a href="{% url 'pages:how_to_order' %}">Как заказать</a></li>
+      <li><a href="{% url 'pages:contacts' %}">Связаться</a></li>
+      <li><a href="{% url 'blog:blog_list' %}">Блог</a></li>
+      <li><a href="{% url 'pages:about' %}">Обо мне</a></li>
+    </ul>
+  </div>
+</nav>
+
+<script>
+document.addEventListener('click', function (event) {
+    const menu = document.querySelector('.navbar-menu');
+    const toggle = document.querySelector('.navbar-toggle');
+
+    const isClickInsideMenu = menu.contains(event.target);
+    const isClickOnToggle = toggle.contains(event.target);
+
+    if (!isClickInsideMenu && !isClickOnToggle) {
+        menu.classList.remove('active');
+    }
+});
+</script>
